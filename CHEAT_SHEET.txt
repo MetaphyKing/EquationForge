@@ -1,0 +1,246 @@
+===========================================================
+  EquationForge v1.0.0 - QUICK REFERENCE CHEAT SHEET
+  "A data-set equation is like a magnet in a haystack" 
+  — Logan Smith, Metaphy LLC
+===========================================================
+
+QUICK START
+-----------
+python equationforge.py --version
+python equationforge.py library --seed    # Add FINAI templates
+python equationforge.py templates --list  # Show all templates
+
+DISCOVER
+--------
+# Auto-discover (tries linear first)
+python equationforge.py discover --data FILE.csv --target COL
+
+# With specific features
+python equationforge.py discover --data FILE.csv --target COL --features f1,f2,f3
+
+# Methods: auto (default) | linear | polynomial | symbolic | all
+python equationforge.py discover --data FILE.csv --target COL --method polynomial
+
+# Save to library
+python equationforge.py discover --data FILE.csv --target COL --save
+
+# Save to file
+python equationforge.py discover --data FILE.csv --target COL --output eq.json
+
+TEST
+----
+# Test from expression
+python equationforge.py test --data FILE.csv --expression "x/y" --target z
+
+# Test from saved file
+python equationforge.py test --data FILE.csv --equation-file eq.json
+
+# Test FINAI template
+python equationforge.py test --data FILE.csv --template kyle_lambda --target lambda
+
+# With HTML report
+python equationforge.py test --data FILE.csv --expression "x*2" --output report.html
+
+RANK (Compare Equations)
+------------------------
+# Compare library equations on data
+python equationforge.py rank --data FILE.csv --target COL --library-tag finai
+
+# Compare specific files
+python equationforge.py rank --data FILE.csv --target COL --equations e1.json e2.json
+
+# Include FINAI templates
+python equationforge.py rank --data FILE.csv --target COL --templates
+
+OPTIMIZE
+--------
+# Grid search (best for <=4 params, known range)
+python equationforge.py optimize --data FILE.csv --template hunter_protocol \
+    --target outcome --method grid \
+    --ranges "w1,0,1,10;w2,0,1,10"
+
+# Gradient descent (many params)
+python equationforge.py optimize --data FILE.csv --equation-file eq.json \
+    --target COL --method gradient
+
+# Save optimized
+python equationforge.py optimize --data FILE.csv --equation-file eq.json \
+    --target COL --output optimized.json --save
+
+COMPOSE
+-------
+# Weighted sum (most common)
+python equationforge.py compose --equations e1.json e2.json e3.json \
+    --method weighted_sum --weights 0.4,0.35,0.25 \
+    --name "Composite Score" --output composite.json
+
+# By library IDs
+python equationforge.py compose --ids abc123 def456 --method product
+
+# Methods: weighted_sum | product | max
+
+VISUALIZE
+---------
+python equationforge.py visualize --data FILE.csv --equation-file eq.json --target COL
+python equationforge.py visualize --data FILE.csv --id abc123 --output report.html
+
+EXPLAIN
+-------
+python equationforge.py explain --name kyle_lambda
+python equationforge.py explain --name vpin
+python equationforge.py explain --name cancel_rate
+python equationforge.py explain --name hunter_protocol
+python equationforge.py explain --name abnormal_return
+python equationforge.py explain --expression "a * x + b" --features x --target y
+python equationforge.py explain --id abc12345
+
+LIBRARY
+-------
+python equationforge.py library --list                    # All equations
+python equationforge.py library --list --tag finai        # By tag
+python equationforge.py library --list --min-r2 0.8       # By quality
+python equationforge.py library --stats                   # Statistics
+python equationforge.py library --get ID                  # Single equation
+python equationforge.py library --search "kyle"           # Search
+python equationforge.py library --delete ID               # Remove
+python equationforge.py library --export FILE.json        # Export all
+python equationforge.py library --export FILE.json --tag finai  # Export tag
+python equationforge.py library --seed                    # Add FINAI templates
+
+TEMPLATES
+---------
+python equationforge.py templates --list                  # List all 8
+python equationforge.py templates --name kyle_lambda      # Details
+python equationforge.py templates --export                # Add to library
+
+===========================================================
+FINAI TEMPLATES QUICK REFERENCE
+===========================================================
+
+kyle_lambda     Kyle's Lambda: lambda = cov(dP,dV) / var(dV)
+                High lambda = illiquid = manipulation risk
+                Inputs: cov_dp_dv, var_dv
+
+vpin            VPIN: vpin = abs_imbalance / total_volume  
+                High VPIN = informed trading = insider risk
+                Inputs: abs_imbalance, total_volume
+
+amihud          Amihud Illiquidity: illiq = return_abs / dollar_volume
+                High = easy to manipulate
+                Inputs: return_abs, dollar_volume
+
+cancel_rate     Cancel Rate: cr = cancelled_orders / total_orders
+                >90% = spoofing signal
+                Inputs: cancelled_orders, total_orders
+
+abnormal_return Abnormal Return: ar = actual_return - expected_return
+                Flag before news events for insider detection
+                Inputs: actual_return, expected_return
+
+hunter_protocol Hunter Score: Σ(w1..w6 × features)
+                Use optimize to find best weights for your data
+                Inputs: source_credibility, rarity, urgency,
+                        cross_validation, impact_estimate, time_decay
+
+momentum_ign    Momentum Ignition: dir_pressure × stop_cascade × reversal
+                HFT manipulation detection
+                Inputs: directional_pressure, stop_loss_cascade, reversal_magnitude
+
+close_manip     Marking-the-Close: vol_spike × vwap_deviation
+                End-of-day manipulation detection
+                Inputs: last_interval_volume_spike, vwap_deviation
+
+===========================================================
+PYTHON API QUICK REFERENCE
+===========================================================
+
+# Import
+from core.data_loader import load_csv, load_inline
+from core.fitting import fit_linear, auto_fit
+from core.equation import Equation, parse_expression
+from core.library import add, get, list_all
+from core.optimizer import grid_search, gradient_descent
+from core.composer import compose_weighted_sum, evaluate_composite
+from templates.finai_templates import get_all_templates, kyle_lambda
+
+# Load data
+dataset = load_csv("file.csv")
+dataset = load_inline([{'x': 1.0, 'y': 2.0}, ...])
+
+# Discover
+X, y = dataset.get_X_y(['f1', 'f2'], 'target')
+equations = auto_fit(X, y, ['f1', 'f2'], 'target')
+best = equations[0]
+
+# Evaluate
+val = best.evaluate({'f1': 1.0, 'f2': 2.0})
+preds = best.evaluate_batch(dataset.rows)
+
+# Library
+eq_id = add(eq)           # Save
+eq = get(eq_id)           # Load
+eqs = list_all(tag='finai')
+
+# Optimize
+opt = grid_search(eq, dataset, {'w1': (0, 1, 10)})
+
+# Compose
+composite = compose_weighted_sum([eq1, eq2], weights=[0.7, 0.3])
+score = evaluate_composite(composite, row_dict)
+
+# Templates
+templates = get_all_templates()   # All 8
+kyle = kyle_lambda()              # Individual
+
+===========================================================
+R² INTERPRETATION
+===========================================================
+R² >= 0.95  = Excellent fit (explains 95%+ of variance)
+R² >= 0.80  = Good fit      (production-ready)
+R² >= 0.60  = Moderate fit  (useful, add more features)
+R² >= 0.40  = Weak fit      (detects signal, high noise)
+R² < 0.40   = Poor fit      (consider different equation form)
+R² < 0      = Worse than mean baseline
+
+===========================================================
+EQUATION TYPES
+===========================================================
+linear          y = a*x1 + b*x2 + c               (OLS)
+polynomial      y = a + b*x + c*x^2 + d*x^3       (Vandermonde)
+weighted_sum    score = w1*f1 + w2*f2 + ...        (scorecards)
+exponential     y = a * exp(-t/h)                  (decay)
+logarithmic     y = a * log(x) + b                 (diminishing returns)
+power_law       y = a * x^b                        (scale laws)
+sigmoid         y = 1 / (1 + exp(-k*(x-x0)))       (classification)
+custom          user-defined expression              (any Python math)
+symbolic        auto-discovered by genetic search   (complex patterns)
+
+===========================================================
+SECURITY NOTE
+===========================================================
+Equation expressions are evaluated in a restricted namespace.
+BLOCKED: __import__, exec, eval, open, os, sys, __builtins__
+ALLOWED: abs, sqrt, log, exp, min, max, pi, e, mean, median
+         + your variable names
+
+===========================================================
+FILES CREATED BY EACH COMMAND
+===========================================================
+discover --save        → adds to ~/.equationforge/library.json
+discover --output FILE → saves equation.json
+optimize --output FILE → saves optimized_equation.json
+compose --output FILE  → saves composite_equation.json
+visualize --output     → saves HTML report
+library --export FILE  → saves equation collection JSON
+
+===========================================================
+DEFAULT LIBRARY LOCATION
+===========================================================
+Windows: C:\Users\{user}\.equationforge\library.json
+Linux:   ~/.equationforge/library.json
+Custom:  use --library or --library-path on any command
+
+===========================================================
+BUILT BY ATLAS | TEAM BRAIN | LOGAN SMITH / METAPHY LLC
+For the Maximum Benefit of Life.
+===========================================================

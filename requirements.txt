@@ -1,0 +1,9 @@
+# Core: no mandatory dependencies
+# All functionality works with Python 3.8+ stdlib
+
+# Optional: significantly improves performance for large datasets
+# numpy>=1.21.0      # Faster matrix operations (10-100x speedup)
+# scipy>=1.7.0       # Better optimization algorithms
+
+# Development only:
+# pytest>=7.0.0      # Alternative test runner (unittest is built-in)

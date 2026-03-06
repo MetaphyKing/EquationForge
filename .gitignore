@@ -1,0 +1,34 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+.env
+.venv
+env/
+venv/
+.pytest_cache/
+.mypy_cache/
+*.log
+*.tmp
+
+# Library (user data - not committed)
+~/.equationforge/
+
+# Generated reports
+*.html
+!README*.html
+
+# Test artifacts
+test_*.csv
+test_*.json
+test_*.html
+
+# IDE
+.vscode/
+.cursor/
+*.swp
